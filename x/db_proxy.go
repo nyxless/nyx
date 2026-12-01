@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	_ "github.com/go-sql-driver/mysql"
+	"github.com/go-sql-driver/mysql"
 	"github.com/nyxless/nyx/x/db"
 	"golang.org/x/sync/singleflight"
 	"strings"
@@ -43,14 +43,17 @@ var newDBFunc NewDBFunc = db.NewDBClient
 
 var dsnFuncs = map[string]SqlDsn{
 	"mysql": func(conf MAP) string {
+		cfg := mysql.NewConfig()
+		cfg.User = AsString(conf["user"])
+		cfg.Passwd = AsString(conf["password"])
+		cfg.Net = "tcp"
+		cfg.Addr = AsString(conf["host"])
+		cfg.DBName = AsString(conf["database"])
+		cfg.ParseTime = true
+		cfg.Loc = getLoc()
+		cfg.Params = map[string]string{"charset": AsString(conf["charset"])}
 
-		host := AsString(conf["host"])
-		user := AsString(conf["user"])
-		password := AsString(conf["password"])
-		database := AsString(conf["database"])
-		charset := AsString(conf["charset"])
-
-		return fmt.Sprintf("%s:%s@tcp(%s)/%s?charset=%s&parseTime=true&loc=%s", user, password, host, database, charset, TIME_ZONE)
+		return cfg.FormatDSN()
 	},
 }
 

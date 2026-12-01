@@ -17,6 +17,7 @@ func getLoc() *time.Location { // {{{
 	loc, err := time.LoadLocation(TIME_ZONE)
 	if nil != err {
 		Warn(err)
+		return time.Local
 	}
 
 	return loc
