@@ -1520,6 +1520,12 @@ func (d *Dao) GetRecords(params ...any) ([]map[string]any, error) { //{{{
 	return res.([]map[string]any), err
 } // }}}
 
+// 返回带总数的列表
+func (d *Dao) GetList(page, num int, params ...any) (total int, data []map[string]any, err error) { // {{{
+	data, err = d.WithCount(&total).Limit((page-1)*num, num).GetRecords(params...)
+	return
+} // }}}
+
 func (d *Dao) getCache(fn func() (int, any, error), opts []db.FnSqlOption) (res any, err error) { //{{{
 	use_cache, ttl, refreshInterval, callbackFn := d.getUseCache()
 
