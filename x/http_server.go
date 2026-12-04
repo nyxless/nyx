@@ -26,16 +26,18 @@ var (
 )
 
 var (
-	staticUseEmbed  bool
-	embedStatic     embed.FS
-	embedStaticPath string
+	staticUseEmbed    bool
+	embedStatic       embed.FS
+	embedStaticPath   string
+	embedExcludePaths []string // 排除的子目录, 使用默认文件系统
 )
 
 // 设置使用embed.FS
-func StaticEmbed(filesys embed.FS, fs_path string) { // {{{
+func StaticEmbed(filesys embed.FS, fs_path string, exclude_path ...string) { // {{{
 	staticUseEmbed = true
 	embedStatic = filesys
 	embedStaticPath = fs_path
+	embedExcludePaths = exclude_path
 } // }}}
 
 // 添加http 方法对应的controller实例, 支持分组; 默认url路径: controller/action, 分组时路径: group/controller/action
@@ -372,22 +374,36 @@ func (h *httpHandler) checkMethod(path, method string) bool { // {{{
 // 静态资源服务
 func (h *httpHandler) serveFile(rw http.ResponseWriter, r *http.Request) {
 	// {{{
-	var filesys http.FileSystem
 	if staticUseEmbed {
+		for _, v := range embedExcludePaths {
+			v = strings.TrimSpace(v)
+			if v == "" {
+				continue
+			}
+
+			if strings.HasPrefix(r.URL.Path, ConfStaticPath+"/"+v) {
+				http.StripPrefix(ConfStaticPath, http.FileServer(http.Dir(ConfStaticRoot))).ServeHTTP(rw, r)
+				return
+			}
+		}
+
 		if embedStaticPath != "" {
 			embedStaticPath = strings.Trim(embedStaticPath, "/")
 			embedSub, err := fs.Sub(embedStatic, embedStaticPath)
 			if err != nil {
-				Panic(err)
+				Warn(err)
+				http.NotFound(rw, r)
+				return
 			}
-			filesys = http.FS(embedSub)
-		} else {
-			filesys = http.FS(embedStatic)
+
+			http.StripPrefix(ConfStaticPath, http.FileServer(http.FS(embedSub))).ServeHTTP(rw, r)
+			return
 		}
-	} else {
-		filesys = http.Dir(ConfStaticRoot)
+		http.StripPrefix(ConfStaticPath, http.FileServer(http.FS(embedStatic))).ServeHTTP(rw, r)
+		return
 	}
-	http.StripPrefix(ConfStaticPath, http.FileServer(filesys)).ServeHTTP(rw, r)
+
+	http.StripPrefix(ConfStaticPath, http.FileServer(http.Dir(ConfStaticRoot))).ServeHTTP(rw, r)
 } // }}}
 
 func (h *httpHandler) addControllers() {
