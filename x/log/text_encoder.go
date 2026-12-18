@@ -23,11 +23,6 @@ func (t *TextEncoder) Encode(entry *Entry) ([]byte, error) {
 		b.WriteString(entry.File)
 	}
 
-	if entry.Msg != "" {
-		b.WriteString("\t")
-		b.WriteString(entry.Msg)
-	}
-
 	if entry.Formated {
 		msg := fmt.Sprintf(entry.Msg, entry.Args)
 		if msg != "" {
@@ -35,6 +30,12 @@ func (t *TextEncoder) Encode(entry *Entry) ([]byte, error) {
 			b.WriteString(msg)
 		}
 	} else {
+
+		if entry.Msg != "" {
+			b.WriteString("\t")
+			b.WriteString(entry.Msg)
+		}
+
 		for _, arg := range entry.Args {
 			switch v := arg.(type) {
 			case string:

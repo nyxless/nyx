@@ -485,8 +485,7 @@ func (n *Nyx) parseErrMsg() { // {{{
 
 // 初始化日志
 func (n *Nyx) useLogger() error { // {{{
-	log_enabled := x.Conf.GetDefBool(true, "log", "enabled")
-	if !log_enabled {
+	if !x.Conf.GetDefBool(true, "log", "enabled") {
 		return nil
 	}
 
