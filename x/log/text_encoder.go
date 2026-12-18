@@ -24,7 +24,7 @@ func (t *TextEncoder) Encode(entry *Entry) ([]byte, error) {
 	}
 
 	if entry.Formated {
-		msg := fmt.Sprintf(entry.Msg, entry.Args)
+		msg := fmt.Sprintf(entry.Msg, entry.Args...)
 		if msg != "" {
 			b.WriteString("\t")
 			b.WriteString(msg)
