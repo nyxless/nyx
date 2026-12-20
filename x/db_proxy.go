@@ -109,6 +109,7 @@ func (d *DBProxy) add(conf MAP, key string) (db.DBClient, error) { // {{{
 		debug = AsBool(conf["debug"])
 	}
 
+	show_explain := AsBool(conf["show_explain"], false)
 	max_open_conns := AsInt(conf["max_open_conns"])
 	max_idle_conns := AsInt(conf["max_idle_conns"])
 	conn_max_idle_time := AsInt(conf["conn_max_idle_time"])
@@ -147,6 +148,7 @@ func (d *DBProxy) add(conf MAP, key string) (db.DBClient, error) { // {{{
 	client := newDBFunc()
 	client.SetDB(dbt, _db)
 	client.SetDebug(debug)
+	client.ShowExplain(show_explain)
 
 	// 测试连接
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Second)
@@ -162,7 +164,7 @@ func (d *DBProxy) add(conf MAP, key string) (db.DBClient, error) { // {{{
 	d.c[key] = client
 	d.mutex.Unlock()
 
-	Info("Add DBProxy:", fmt.Sprintf(" host [ %s ] type [ %s ] db [ %s ] debug [ %v ] #ID [ %s ]", conf["host"], dbt, conf["database"], debug, client.ID()))
+	Info("Add DBProxy:", fmt.Sprintf(" host [ %s ] type [ %s ] db [ %v ] debug [ %v ] #ID [ %s ]", conf["host"], dbt, conf["database"], debug, client.ID()))
 
 	return client, nil
 } // }}}

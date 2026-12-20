@@ -20,14 +20,15 @@ func NewSqlClient() *SqlClient { // {{{
 } // }}}
 
 type SqlClient struct {
-	Debug    bool
-	db       *sql.DB
-	intx     bool
-	tx       *sql.Tx
-	executor Executor
-	dbType   string
-	p        *SqlClient //实际上没什么用，只在事务中打印调式信息时使用 (由于事务中执行explain语句会出现'busy buffer'的错误)
-	id       string
+	Debug       bool
+	showExplain bool
+	db          *sql.DB
+	intx        bool
+	tx          *sql.Tx
+	executor    Executor
+	dbType      string
+	p           *SqlClient //实际上没什么用，只在事务中打印调式信息时使用 (由于事务中执行explain语句会出现'busy buffer'的错误)
+	id          string
 }
 
 func (s *SqlClient) SetDB(dbt string, _db *sql.DB) error { // {{{
@@ -50,6 +51,10 @@ func (s *SqlClient) Ping(ctx context.Context) error { //{{{
 
 func (s *SqlClient) SetDebug(open bool) { //{{{
 	s.Debug = open
+} //}}}
+
+func (s *SqlClient) ShowExplain(open bool) { //{{{
+	s.showExplain = open
 } //}}}
 
 func (s *SqlClient) Type() string { //{{{
@@ -511,7 +516,7 @@ func (s *SqlClient) debugSql(query string, args []any, startTime time.Time) { //
 
 	log.Printf("#ID:%s tx:%v consume:%d sql: %s", s.ID(), s.intx, time.Since(startTime).Nanoseconds()/1000/1000, sql)
 
-	if prefix == "SELECT " {
+	if prefix == "SELECT " && s.showExplain {
 		s.explain(query, args)
 	}
 } // }}}

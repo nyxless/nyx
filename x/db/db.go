@@ -39,6 +39,7 @@ type DBClient interface {
 	Type() string
 	ID() string
 	SetDebug(open bool)
+	ShowExplain(open bool)
 	Begin(is_readonly bool) (DBClient, error)
 	Rollback() error
 	Commit() error
